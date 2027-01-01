@@ -9,8 +9,8 @@ import { CollectionPage, type ShowcaseProps } from "./Collection";
 import models from "../../assets/banners/modelos.png";
 
 const arc = [...featured, ...featured];
-// Limites das cinco fotos na imagem transparente de 1983 × 793.
-const frames = [3, 404, 796, 1192, 1584, 1983];
+// Recortes com margens simétricas em torno de cada silhueta (imagem de 1983 × 793).
+const frames = [[9, 404], [407, 796], [796, 1189], [1191, 1583], [1584, 1975]] as const;
 
 // Contornos das fotos de 500 × 500, usados apenas no arco do provador.
 const silhouettes: Record<string, string> = {
@@ -35,8 +35,8 @@ const silhouettes: Record<string, string> = {
 };
 
 function Model({ index }: { index: number }) {
-  const left = frames[index]!;
-  const width = frames[index + 1]! - left;
+  const [left, right] = frames[index]!;
+  const width = right - left;
   return (
     <div className="model-photo" style={{
       backgroundImage: `url("${models}")`,

@@ -75,6 +75,27 @@ test("provador mantém só a foto da camisa atual mesmo com movimento reduzido",
   expect(positions.size).toBe(5);
 });
 
+test("modelo e controles ficam no centro da tela em larguras de celular", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#colecao");
+  await page.getByRole("button", { name: "Camisa anterior" }).click();
+  await expect(page.locator(".buy h2")).toHaveText("Camisa do Internacional");
+  for (const width of [280, 320, 354, 375, 390, 430]) {
+    await page.setViewportSize({ width, height: 762 });
+    await expect(page.locator(".cart-icon")).toBeInViewport({ ratio: 1 });
+    const bounds = await page.evaluate(() => {
+      const center = document.documentElement.clientWidth / 2;
+      const offsets = [".try-model", ".arc-controls", ".buy"].map(selector => {
+        const rect = document.querySelector(selector)!.getBoundingClientRect();
+        return Math.abs(rect.left + rect.width / 2 - center);
+      });
+      return { offset: Math.max(...offsets), width: document.documentElement.scrollWidth };
+    });
+    expect(bounds.width).toBeLessThanOrEqual(width);
+    expect(bounds.offset).toBeLessThan(1);
+  }
+});
+
 test("busca e favoritos da página inicial permitem voltar aos destaques", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("searchbox").fill("Barcelona");
