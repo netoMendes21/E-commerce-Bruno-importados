@@ -1,23 +1,17 @@
-import { useEffect, useRef, useState, type ComponentType } from "react";
-import { ArrowDownUp, ArrowRight, ChevronDown, Heart, Search, SlidersHorizontal, X } from "lucide-react";
-import { CategoryTabs, ProjectGalleryLine, type Category } from "../components/ProjectGalleryLine";
-import { Footer, Header } from "../components/StoreLayout";
-import { Promotions } from "../components/Storefront";
-import { products } from "../data/products";
-import { CartToast, useShopping } from "../components/Shopping";
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
+import { Heart, Search } from "lucide-react";
+import type { CatalogFilters } from "../utils/catalog";
+import { Footer, Header } from "../components/layout/StoreLayout";
+import { Promotions } from "../components/layout/Promotions";
+import { CartDialog } from "../components/cart/CartDialog";
+import { useShopping } from "../hooks/useShopping";
 import { useFavorites } from "../hooks/useFavorites";
 
-const countries = [...new Set(products.map(item => item.country))].sort((a, b) => a.localeCompare(b, "pt-BR"));
-const teams = [...new Set(products.map((item) => item.team))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+const CatalogResults = lazy(() => import("../components/catalog/CatalogResults"));
 
-function normalize(text: string) {
-  return text.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-}
-
-const catalog = products.map((product) => ({
-  product,
-  searchable: normalize([product.name, product.country, product.typeLabel, product.alt].join(" ")),
-}));
+const initialFilters: CatalogFilters = {
+  query: "", onlyFavorites: false, team: "", country: "", category: "all", sort: "",
+};
 
 export interface ShowcaseProps {
   favorites: ReturnType<typeof useFavorites>;
@@ -30,14 +24,14 @@ interface CollectionProps {
 }
 
 export function CollectionPage({ Banner, Showcase }: CollectionProps) {
-  const { cart, added, addToCart } = useShopping();
+  const { cart, added, addToCart, dismiss } = useShopping();
   const favorites = useFavorites();
-  const [category, setCategory] = useState<Category>("all");
-  const [onlyFavorites, setOnlyFavorites] = useState(() => new URLSearchParams(location.search).has("favoritos"));
-  const [country, setCountry] = useState("");
-  const [query, setQuery] = useState("");
-  const [team, setTeam] = useState("");
-  const [sort, setSort] = useState("");
+  const [filters, setFilters] = useState(() => ({
+    ...initialFilters,
+    onlyFavorites: new URLSearchParams(location.search).has("favoritos"),
+  }));
+  const { query, onlyFavorites } = filters;
+  const highlights = Showcase && !query.trim() && !onlyFavorites;
   const collection = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -46,32 +40,8 @@ export function CollectionPage({ Banner, Showcase }: CollectionProps) {
   }, []);
 
   function chooseSection(favoritesOnly = false) {
-    setOnlyFavorites(favoritesOnly);
-    setSort("");
-    setCategory("all");
-    setTeam("");
-    setCountry("");
-    setQuery("");
+    setFilters({ ...initialFilters, onlyFavorites: favoritesOnly });
   }
-
-  const search = normalize(query.trim());
-  const visible = catalog.filter(({ product, searchable }) => {
-    if (country && product.country !== country) return false;
-    if (team && product.team !== team) return false;
-    if (onlyFavorites && !favorites.ids.includes(product.id)) return false;
-    if (category !== "all" && product.type !== category) return false;
-    return searchable.includes(search);
-  });
-
-  const direction = sort === "asc" ? 1 : sort === "desc" ? -1 : 0;
-  visible.sort(({ product: a }, { product: b }) =>
-    a.country.localeCompare(b.country, "pt-BR") || direction * (a.priceCents - b.priceCents)
-  );
-
-  const highlights = Showcase && !search && !onlyFavorites;
-  const title = onlyFavorites ? "Favoritos" : search || team ? "Resultados" : "Nossa coleção";
-  const Heading = Banner ? "h2" : "h1";
-  const count = visible.length;
 
   return (
     <>
@@ -114,7 +84,7 @@ export function CollectionPage({ Banner, Showcase }: CollectionProps) {
             value={query}
             onChange={(event) => {
               if (!query && event.currentTarget.value) collection.current?.scrollIntoView();
-              setQuery(event.currentTarget.value);
+              setFilters({ ...filters, query: event.currentTarget.value });
             }}
           />
         </form>
@@ -128,72 +98,23 @@ export function CollectionPage({ Banner, Showcase }: CollectionProps) {
           aria-labelledby={highlights ? undefined : "collection-title"}
         >
           {highlights ? (
-            <>
-              <Showcase favorites={favorites} addToCart={addToCart} />
-              <a className="button-primary collection-link" href="colecao.html">
-                Nossa coleção <ArrowRight size={20} />
-              </a>
-            </>
+            <Showcase favorites={favorites} addToCart={addToCart} />
           ) : (
-            <>
-              <div className="collection-heading">
-                <Heading id="collection-title"><span className="slashes" />{title}</Heading>
-                <span id="result-count" role="status">
-                  {count} {count === 1 ? "produto" : "produtos"}
-                </span>
-                {!Showcase && (
-                  <div className="filters">
-                    <label className="select-control">
-                      <SlidersHorizontal size={17} />
-                      <select aria-label="Filtrar por time" value={team} onChange={(event) => setTeam(event.currentTarget.value)}>
-                        <option value="">Todos os times</option>
-                        {teams.filter(name => !country || products.some(p => p.team === name && p.country === country)).map((name) => <option key={name}>{name}</option>)}
-                      </select>
-                      <ChevronDown size={16} />
-                    </label>
-                    <label className="select-control">
-                      <ArrowDownUp size={17} />
-                      <select aria-label="Ordenar por preço" value={sort} onChange={(event) => setSort(event.currentTarget.value)}>
-                        <option value="">Ordenar por</option>
-                        <option value="asc">Menor preço</option>
-                        <option value="desc">Maior preço</option>
-                      </select>
-                      <ChevronDown size={16} />
-                    </label>
-                  </div>
-                )}
-              </div>
-              {!Showcase && (
-                <div className="countries" role="group" aria-label="Filtrar por país">
-                  {["", ...countries].map(name => (
-                    <button key={name} type="button" aria-pressed={country === name}
-                      onClick={() => { setCountry(name); setTeam(""); }}>
-                      {name || "Todos os países"}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {(search || country || team || onlyFavorites || sort) && (
-                <button className="clear-filters" type="button" onClick={() => chooseSection()}>
-                  <X size={15} /> {Showcase ? "Voltar aos destaques" : onlyFavorites ? "Ver todos" : "Limpar filtros"}
-                </button>
-              )}
-              {!Showcase && <CategoryTabs category={category} onCategoryChange={setCategory} />}
-              <ProjectGalleryLine
-                items={visible.map(({ product }) => product)}
-                favoriteIds={favorites.ids}
-                onFavorite={favorites.toggle}
-                onAdd={addToCart}
-                emptyMessage={onlyFavorites && !favorites.ids.length
-                  ? "Toque no coração de uma peça para salvá-la aqui."
-                  : "Nenhum produto encontrado. Tente outra busca."}
+            <Suspense fallback={<p role="status">Carregando produtos…</p>}>
+              <CatalogResults
+                home={Boolean(Showcase)}
+                filters={filters}
+                onChange={setFilters}
+                onClear={() => chooseSection()}
+                favorites={favorites}
+                addToCart={addToCart}
               />
-            </>
+            </Suspense>
           )}
         </section>
       </main>
       <Footer />
-      <CartToast added={added} />
+      {added && <CartDialog added={added} count={cart.count} onDismiss={dismiss} />}
     </>
   );
 }

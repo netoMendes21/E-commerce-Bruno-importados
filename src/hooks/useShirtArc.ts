@@ -52,22 +52,23 @@ export function useShirtArc(count: number) {
         const a = Math.abs(u), side = Math.sign(u);
         const opacity = Math.min(1, a, (4.2 - a) / .8) * ease;
         const hidden = opacity < .01 || (small && a > 2.5);
-        card.hidden = hidden;
+        if (hidden !== card.hidden) card.hidden = hidden;
         if (hidden) return;
         const j = Math.floor(a);
         const x = side * (xs[j]! + (xs[j + 1]! - xs[j]!) * (a - j)) * width * ease;
         const scale = a < 1 ? .55 + .45 * a : 1 / (1 + .3 * (a - 1) ** 1.15);
         const depth = a < 1 ? -260 * (1 - a) : -110 * (a - 1);
         const turn = -side * (a < 1 ? 16 * a : 16 + 9 * Math.min(2, a - 1)) + sx * 10;
-        const bob = instant ? 0 : Math.sin(now * .0011 + i) * height * .006 * Math.min(1, a);
-        const y = bob - (1 - scale) * height * .04;
+        const y = -(1 - scale) * height * .04;
         card.style.transform = `translate(-50%, -50%) translate(${x}px,${y}px) perspective(1300px) translateZ(${depth}px) rotateY(${turn}deg) rotateX(${-sy * 6}deg) scale(${scale * (.6 + .4 * ease)})`;
         card.style.opacity = String(opacity);
         card.style.zIndex = String(a < 1 ? 1 : Math.round(100 - 10 * a));
-        card.style.filter = a > 1.6 ? `blur(${(a - 1.6) * 2.4}px)` : "none";
+        card.style.filter = !small && a > 1.6 ? `blur(${(a - 1.6) * 2.4}px)` : "none";
         card.tabIndex = a <= (small ? 1 : 2) ? 0 : -1;
       });
-      frame = instant ? 0 : requestAnimationFrame(render);
+      const moving = intro < 1 || (!drag && position !== target.current) ||
+        Math.abs(pointerX - sx) + Math.abs(pointerY - sy) > .002;
+      frame = !instant && moving ? requestAnimationFrame(render) : 0;
     }
 
     let current = wrap(position, count);
@@ -84,11 +85,14 @@ export function useShirtArc(count: number) {
       drag = { id: event.pointerId, x: event.clientX, start: position, lastX: event.clientX, time: event.timeStamp, speed: 0 };
     }
     function move(event: PointerEvent) {
-      const rect = el.getBoundingClientRect();
-      const x = event.clientX - rect.left, y = event.clientY - rect.top;
-      pointerX = x / width - .5;
-      pointerY = y / height - .5;
-      cursor.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
+      if (event.pointerType === "mouse" && !reduced.matches) {
+        const rect = el.getBoundingClientRect();
+        const x = event.clientX - rect.left, y = event.clientY - rect.top;
+        pointerX = x / width - .5;
+        pointerY = y / height - .5;
+        cursor.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
+        wake();
+      }
       if (!drag || drag.id !== event.pointerId) return;
       const dx = event.clientX - drag.x;
       if (!moved && Math.abs(dx) < 6) return;
@@ -132,7 +136,8 @@ export function useShirtArc(count: number) {
       }
     }
     function key(event: KeyboardEvent) {
-      if (!visible || event.altKey || event.ctrlKey || event.metaKey ||
+      if (!visible || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+          (event.target instanceof Element && event.target.closest(".shirt-videos")) ||
           event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return;
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
         event.preventDefault();
@@ -160,7 +165,7 @@ export function useShirtArc(count: number) {
     el.addEventListener("pointermove", move, options);
     el.addEventListener("pointerup", end, options);
     el.addEventListener("pointercancel", end, options);
-    el.addEventListener("pointerleave", () => { pointerX = pointerY = 0; }, options);
+    el.addEventListener("pointerleave", () => { pointerX = pointerY = 0; wake(); }, options);
     el.addEventListener("click", click, options);
     el.addEventListener("wheel", scroll, { ...options, passive: false });
     window.addEventListener("keydown", key, options);

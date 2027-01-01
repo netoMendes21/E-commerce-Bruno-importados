@@ -100,6 +100,37 @@ button, a, select { -webkit-tap-highlight-color: transparent; }
   margin-inline: auto;
 }
 
+.slashes {
+  display: inline-block;
+  width: .55em;
+  height: .8em;
+  margin-left: .13em;
+  background: currentColor;
+  clip-path: polygon(0 0, 24% 0, 24% 100%, 38% 100%, 38% 0, 62% 0, 62% 100%, 76% 100%, 76% 0, 100% 0, 100% 100%, 0 100%);
+  transform: skewX(-22deg);
+  color: var(--detail);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
+  gap: 16px;
+  font-size: clamp(32px, 2.6vw, 42px);
+  line-height: 1.2;
+  letter-spacing: .005em;
+}
+
+.section-title .slashes { width: .66em; height: .72em; }
+@media (max-width: 850px) {
+  .section-title { font-size: 29px; }
+}
+@media (max-width: 580px) {
+  .section-title { font-size: 26px; gap: 12px; }
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -238,7 +269,7 @@ label:has(> input[type=radio]:focus-visible) { outline: 2px solid var(--accent);
   border: 1px solid color-mix(in srgb, var(--text) 24%, transparent);
   border-radius: inherit;
 }
-input[type=radio]:hover + span { border-color: var(--accent); }
+input[type=radio]:enabled:hover + span { border-color: var(--accent); }
 .size-picker :checked + span, .payment-methods :checked + span {
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 13%, var(--surface));
@@ -246,7 +277,7 @@ input[type=radio]:hover + span { border-color: var(--accent); }
 }
 
 @supports (appearance: base-select) {
-  .order-panel select, select::picker(select) { appearance: base-select; }
+  select::picker(select) { appearance: base-select; }
   .select-control select::picker-icon { display: none; }
   select::picker(select) {
     padding: 6px;
@@ -312,29 +343,4 @@ input[type=radio]:hover + span { border-color: var(--accent); }
 @keyframes rise {
   0%, 70%, 100% { transform: translateY(1px); }
   32% { transform: translateY(-3px); }
-}
-
-.cart-toast {
-  display: flex;
-  align-items: center;
-  position: fixed;
-  bottom: max(20px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 11;
-  padding: 16px 20px;
-  gap: 14px;
-  width: min(490px, 92vw);
-  background: var(--text);
-  color: var(--background);
-  border-radius: 12px;
-  box-shadow: 0 6px 32px #0004;
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.cart-toast:empty { display: none; }
-.cart-toast a { margin-left: auto; white-space: nowrap; text-decoration: underline; font-weight: 700; }
-@media (max-width: 580px) {
-  .cart-toast { font-size: 12px; padding: 14px; gap: 10px; }
 }

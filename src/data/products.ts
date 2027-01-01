@@ -1,10 +1,10 @@
-import barcelonaKit from "../../assets/camisas/barcelona-kit.png";
-import flamengoBranca from "../../assets/camisas/flamengo-branca.png";
-import flamengoTreino from "../../assets/camisas/flamengo-treino.png";
-import internacional from "../../assets/camisas/internacional.png";
-import palmeiras from "../../assets/camisas/palmeiras.png";
-import saoPaulo from "../../assets/camisas/sao-paulo.png";
-import vasco from "../../assets/camisas/vasco.png";
+import barcelonaKit from "../../assets/camisas/barcelona-kit.webp";
+import flamengoBranca from "../../assets/camisas/flamengo-branca.webp";
+import flamengoTreino from "../../assets/camisas/flamengo-treino.webp";
+import internacional from "../../assets/camisas/internacional.webp";
+import palmeiras from "../../assets/camisas/palmeiras.webp";
+import saoPaulo from "../../assets/camisas/sao-paulo.webp";
+import vasco from "../../assets/camisas/vasco.webp";
 
 const availableSizes = ["P", "M", "G", "GG", "2XL", "3XL"] as const;
 
@@ -32,7 +32,7 @@ function shirt(id: string, team: string, image: string, country: string): Produc
     alt: name,
     type: "shirt",
     typeLabel: "Camisas",
-    priceCents: 19990,
+    priceCents: 14999,
     sizes: availableSizes,
   };
 }
@@ -56,29 +56,19 @@ export const products: readonly Product[] = [
     alt: "Regata e short do Barcelona",
     priceCents: 27990,
     sizes: availableSizes,
-    badge: "Conjunto",
   },
   {
     id: "flamengo-treino",
     team: "Flamengo",
     country: "Brasil",
-    name: "Conjunto de treino do Flamengo",
+    name: "Conjunto do Flamengo",
     type: "training",
     typeLabel: "Treino · Regata + short",
     image: flamengoTreino,
     alt: "Regata e short de treino do Flamengo",
     priceCents: 24990,
     sizes: availableSizes,
-    badge: "Treino",
   },
   shirt("vasco", "Vasco", vasco, "Brasil"),
   shirt("internacional", "Internacional", internacional, "Brasil"),
 ];
-
-// A ordem corresponde às cinco fotos em assets/banners/modelos.png.
-const featuredIds = ["flamengo-branca", "sao-paulo", "palmeiras", "vasco", "internacional"];
-export const featured = featuredIds.map(id => {
-  const product = products.find(item => item.id === id);
-  if (!product) throw new Error(`Destaque não encontrado: ${id}`);
-  return product;
-});

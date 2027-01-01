@@ -1,0 +1,71 @@
+.video-arrows, .video-navigation { display: flex; align-items: center; gap: 8px; }
+.video-arrows { justify-content: center; margin-top: 4px; }
+.video-arrows button, .video-viewer button, .video-play {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.video-arrows button:hover { border-color: var(--detail); color: var(--detail); }
+.video-track {
+  display: flex;
+  gap: var(--tile-gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  padding-block: 22px 14px;
+}
+.video-track[data-manual="true"] { scroll-snap-type: x mandatory; }
+.video-tile {
+  scroll-snap-align: start;
+  position: relative;
+  flex: 0 0 calc((100% + var(--tile-gap)) / var(--columns) - var(--tile-gap));
+  aspect-ratio: 9/16;
+  border-radius: 16px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--surface);
+  color: white;
+}
+.video-tile:focus-visible { outline-offset: -4px; outline-color: white; }
+.video-tile img, .video-slot, .video-tile video, .video-tile::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.video-tile::after { content: ""; background: linear-gradient(transparent 56%, #000b); }
+.video-play, .video-title { position: absolute; z-index: 1; }
+.video-play { right: 12px; top: 12px; width: 36px; height: 36px; background: #070d11a6; border-color: #fff6; }
+.video-title { bottom: 18px; left: 16px; text-align: left; font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+.video-title small, #video-caption small { display: block; margin-top: 4px; font-size: 13px; font-weight: 500; letter-spacing: normal; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .video-tile { transition: transform .28s, filter .28s; }
+  .video-tile:hover { transform: translateY(-6px); filter: brightness(1.08); }
+}
+html:has(.video-viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
+.video-viewer { padding: 0; border: 0; color: white; background: transparent; max-height: 100dvh; max-width: 96vw; }
+.video-viewer::backdrop { background: #03070af2; }
+.video-viewer button { border-color: #fff4; background: #ffffff1f; }
+.video-viewer button:hover { background: #ffffff40; }
+.video-close { position: fixed; top: 12px; right: 12px; z-index: 1; }
+.video-screen { width: min(92vw, (100dvh - 152px) * 9 / 16); margin: 0 auto; aspect-ratio: 9/16; touch-action: pan-y pinch-zoom; }
+.video-screen video { width: 100%; height: 100%; border-radius: 14px; background: black; }
+.video-navigation { justify-content: space-between; margin-top: 12px; min-width: min(300px, 94vw); font-size: 14px; text-align: center; font-weight: 650; }
+#video-caption small { color: #c6ced4; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .video-screen { width: calc(94dvh * 9 / 16); }
+  .video-navigation { position: fixed; inset: 50% 16px auto; transform: translateY(-50%); pointer-events: none; }
+  .video-navigation button { pointer-events: auto; }
+  #video-caption { clip-path: inset(50%); }
+}
+@media (max-width: 580px) {
+  .video-title { font-size: 16px; bottom: 14px; left: 12px; }
+  .video-track { scrollbar-width: none; padding-top: 14px; }
+}

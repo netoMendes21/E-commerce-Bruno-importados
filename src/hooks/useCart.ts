@@ -64,6 +64,5 @@ export function useCart() {
     totalCents: items.reduce((sum, item) => sum + item.product.priceCents * item.quantity, 0),
     add,
     setQuantity,
-    clear: () => setItems([]),
   };
 }
