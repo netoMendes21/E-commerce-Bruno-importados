@@ -8,6 +8,8 @@ test("vitrine mostra os cinco destaques, com giro, prévia, favorito e tamanho 3
   await expect(page.locator(".hero h1")).toHaveText("Vista sua paixão.");
   await expect(page.locator(".hero img")).toHaveJSProperty("complete", true);
   await expect(page.locator(".hero img")).toHaveAttribute("src", /\.webp$/);
+  await expect(page.getByRole("link", { name: "Ver destaques" })).toHaveCount(0);
+  await expect(page.locator(".hero picture")).toHaveCSS("mask-image", /linear-gradient/);
   await expect(page.locator("footer")).toBeVisible();
   await expect(page.getByRole("button", { name: "Voltar ao topo" })).toBeVisible();
   await expect(page.locator(".arc-stage")).not.toContainText("FIT");
@@ -18,19 +20,25 @@ test("vitrine mostra os cinco destaques, com giro, prévia, favorito e tamanho 3
   await expect(page.locator(".collection-heading, .filters, .countries, .gallery-tabs")).toHaveCount(0);
   const collectionLink = page.getByRole("link", { name: "Nossa coleção" });
   const layout = await collectionLink.evaluate(link => {
+    const header = document.querySelector(".site-header")!.getBoundingClientRect();
     const banner = document.querySelector(".hero")!.getBoundingClientRect();
+    const intro = document.querySelector(".hero .intro")!.getBoundingClientRect();
     const frame = document.querySelector(".showcase")!.getBoundingClientRect();
     const button = link.getBoundingClientRect();
     return {
+      topGap: banner.top - header.bottom,
+      introPosition: (intro.bottom - banner.top) / banner.height,
       gap: frame.top - banner.bottom,
       below: button.top - frame.bottom,
       offset: Math.abs(button.left + button.width / 2 - document.documentElement.clientWidth / 2),
     };
   });
   expect(layout.gap).toBeGreaterThanOrEqual(40);
+  expect(layout.topGap).toBeCloseTo(layout.gap, 0);
+  expect(layout.introPosition).toBeGreaterThan(.8);
   expect(layout.below).toBeGreaterThan(0);
   expect(layout.offset).toBeLessThan(1);
-  await page.getByRole("link", { name: "Ver destaques" }).click();
+  await page.locator("#colecao").evaluate(section => section.scrollIntoView({ behavior: "instant" }));
   await expect(page.locator(".arc-controls")).toBeInViewport();
   await expect(collectionLink).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".buy h2")).toHaveText("Camisa do Flamengo");
@@ -126,6 +134,23 @@ test("agrupa por país, combina filtros e encontra países na busca", async ({ p
   await page.getByRole("searchbox").fill("ESPANHA");
   await expect(page.locator(".product-card")).toHaveCount(1);
   await expect(espanha).toBeVisible();
+});
+
+test("o banner acompanha o tema escolhido e mantém a versão clara ao recarregar", async ({ page }) => {
+  await page.goto("/");
+  const image = page.locator(".hero img");
+  const loadedBanner = () => image.evaluate(async (img: HTMLImageElement) => {
+    await img.decode();
+    return img.currentSrc;
+  });
+  const night = await loadedBanner();
+  await page.getByRole("button", { name: "Alternar para o tema claro" }).click();
+  await expect.poll(loadedBanner).toContain("mega-shark-claro");
+  await expect(image).toHaveCSS("filter", "none");
+  await page.reload();
+  await expect.poll(loadedBanner).toContain("mega-shark-claro");
+  await page.getByRole("button", { name: "Alternar para o tema escuro" }).click();
+  await expect.poll(loadedBanner).toBe(night);
 });
 
 test("modo claro usa Gelo, escuro usa Grafite e a seta central retorna ao topo", async ({ page }) => {

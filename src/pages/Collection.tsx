@@ -25,7 +25,7 @@ export interface ShowcaseProps {
 }
 
 interface CollectionProps {
-  Banner?: ComponentType<{ onExplore: () => void }>;
+  Banner?: ComponentType;
   Showcase?: ComponentType<ShowcaseProps>;
 }
 
@@ -120,7 +120,7 @@ export function CollectionPage({ Banner, Showcase }: CollectionProps) {
         </form>
       </Header>
       <main>
-        {Banner && <Banner onExplore={() => chooseSection()} />}
+        {Banner && <Banner />}
         <section
           id="colecao"
           ref={collection}

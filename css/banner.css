@@ -1,6 +1,6 @@
 .hero {
+  margin-block: clamp(44px, 5vw, 84px);
   color: #fff;
-  background: linear-gradient(90deg, #01070852, transparent 60%);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -9,18 +9,39 @@
 .hero picture, .hero picture::after, .hero img { position: absolute; inset: 0; }
 .hero picture {
   z-index: -1;
-  mask-image: linear-gradient(90deg, transparent, #0002 22%, black 55%);
+  background: linear-gradient(90deg, #01070852, transparent 60%);
+  mask-image: linear-gradient(to bottom,
+    transparent, #0001 2%, #0004 4%, #000b 8%, #000e 11%,
+    black 15% 74%, #000e 79%, #0008 87%, #0002 95%, transparent);
 }
 .hero picture::after {
   content: "";
   background: linear-gradient(90deg, var(--base), transparent 55%);
 }
 :root[data-theme="light"] .hero {
-  background: linear-gradient(95deg, #edf4f6b3, #fff9 45%, transparent 65%);
   color: var(--base);
 }
 :root[data-theme="light"] .hero picture {
-  mask-image: linear-gradient(105deg, transparent 36%, black 63%);
+  background: none;
+  mask-image: linear-gradient(transparent, black 3% 94%, transparent);
+}
+:root[data-theme="light"] .hero picture::after {
+  background: linear-gradient(90deg, var(--background) 0%, #f8f9faad 25%, transparent 52%);
+}
+:root[data-theme="light"] .hero img {
+  object-position: 70% center;
+  filter: none;
+  mask-image: none;
+}
+@media (min-width: 1740px) {
+  /* Limita a foto a 3:1 quando o banner atinge a altura máxima de 580px. */
+  :root[data-theme="light"] .hero picture {
+    max-width: 1740px;
+    margin-inline: auto;
+    mask-image: linear-gradient(transparent, black 3% 94%, transparent),
+      linear-gradient(90deg, transparent, black 10% 92%, transparent);
+    mask-composite: intersect;
+  }
 }
 :root[data-theme="light"] .hero :is(h1 span, .slashes) { color: var(--ink); }
 :root[data-theme="light"] .intro { color: #1b3238; font-weight: 550; }
@@ -31,15 +52,15 @@
   object-fit: cover;
   object-position: 60% 22%;
   filter: var(--photo);
+  mask-image: linear-gradient(90deg, transparent, #0002 22%, black 55%);
 }
 
 .hero-content {
   min-height: clamp(425px, 33.33vw, 580px);
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: start;
-  padding-block: 36px;
+  padding-block: clamp(60px, 5vw, 90px) clamp(44px, 4vw, 70px);
 }
 .season {
   display: flex;
@@ -62,49 +83,43 @@
   transform: skew(-9deg);
 }
 .hero h1 span { color: var(--highlight); display: block; margin-top: .11em; }
-.intro { color: #e0e3e4; font-size: clamp(15px, 1.15vw, 19px); line-height: 1.5; }
-.hero .button-primary { margin-top: 26px; gap: 20px; min-height: 50px; padding-inline: 24px; }
-.hero .button-primary:focus-visible { outline-color: #fff; }
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .hero .button-primary svg { transition: transform .3s ease; }
-  .hero .button-primary:hover svg { transform: translateY(4px); }
+.intro {
+  margin-top: auto;
+  color: #e0e3e4;
+  font-size: clamp(17px, 1.4vw, 22px);
+  line-height: 1.4;
+  text-wrap: balance;
 }
 @media (max-width: 850px) {
-  :root[data-theme="light"] .hero picture { mask-image: linear-gradient(96deg, transparent 37%, black 64%); }
-  .hero-content { min-height: 370px; padding-block: 28px; }
+  :root[data-theme="light"] .hero picture::after {
+    background: linear-gradient(90deg, var(--background), #f8f9fae6 31%, transparent 54%);
+  }
+  .hero-content { min-height: 370px; padding-block: 50px 40px; }
   .hero h1 { font-size: 72px; }
   .hero img { object-position: 55% center; }
-  .hero .button-primary { margin-top: 20px; }
 }
 @media (max-width: 720px) {
   .hero picture::after { background: linear-gradient(90deg, #020708b3 5%, transparent 78%); }
   .hero img { object-position: 62% center; }
   .hero h1 { font-size: clamp(52px, 10.5vw, 72px); }
-  .hero-content { min-height: clamp(310px, 55vw, 350px); }
-  :root[data-theme="light"] .hero picture { mask-image: linear-gradient(97deg, transparent 38%, black 67%); }
-  .intro { font-size: 14px; width: 45%; max-width: 250px; }
+  .hero-content { min-height: clamp(310px, 55vw, 350px); padding-block: 40px 32px; }
+  .intro { font-size: 16px; width: 45%; max-width: 250px; }
 }
 @media (max-width: 580px) {
-  .hero-content { min-height: clamp(244px, 69vw, 330px); padding-block: 18px; }
-  .hero img { object-position: 72% center; }
-  .hero picture { mask-image: linear-gradient(90deg, transparent, #0004 30%, black 60%); }
-  :root[data-theme="light"] .hero picture { mask-image: linear-gradient(98deg, transparent 32%, black 59%); }
+  .hero-content { min-height: clamp(244px, 69vw, 330px); padding-block: clamp(28px, 8vw, 42px) clamp(22px, 6vw, 32px); }
+  .hero img { object-position: 72% center; mask-image: linear-gradient(90deg, transparent, #0004 30%, black 60%); }
   .hero h1 { font-size: clamp(36px, 11.4vw, 58px); line-height: 1.04; margin-block: 12px; }
   .season { font-size: 10px; gap: 9px; letter-spacing: .14em; }
   .season .slashes { width: 17px; height: 11px; }
-  .intro { font-size: 13px; width: 47%; max-width: 180px; }
-  .hero .button-primary { padding-inline: 12px; gap: 8px; font-size: 13px; min-height: 44px; margin-top: 15px; }
-}
-@media (max-width: 380px) {
-  .hero .button-primary { font-size: 12px; padding-inline: 10px; gap: 6px; }
-  .hero .button-primary svg { width: 16px; }
-  .intro { font-size: 12px; }
+  .intro { font-size: clamp(14px, 3.8vw, 16px); width: 48%; max-width: 210px; }
+  :root[data-theme="light"] .intro { width: 36%; }
 }
 @media (max-width: 349px) {
-  .hero-content { min-height: 228px; padding-block: 14px; }
-  .hero img { object-position: 73% center; }
+  .hero-content { min-height: 228px; padding-block: 24px 20px; }
+  .hero img { object-position: 69% center; }
   .hero h1 { font-size: 33px; margin-block: 10px; }
-  .hero .button-primary { margin-top: 12px; }
   .season { font-size: 9px; }
+  :root[data-theme="light"] .intro { font-size: 13px; }
+  :root[data-theme="light"] .season { letter-spacing: .08em; }
+  :root[data-theme="light"] .hero h1 { font-size: min(10.5vw, 33px); }
 }

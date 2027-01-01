@@ -1,22 +1,24 @@
-import { ArrowDown, RefreshCw, Truck } from "lucide-react";
+import { useContext } from "react";
+import { RefreshCw, Truck } from "lucide-react";
+import { ThemeContext } from "./StoreLayout";
 import { pixDiscountPercent } from "../data/offers";
 import banner from "../../assets/banners/mega-shark.png";
 import compactBanner from "../../assets/banners/mega-shark.png?w=1296";
+import lightBanner from "../../assets/banners/mega-shark-claro.png";
+import compactLightBanner from "../../assets/banners/mega-shark-claro.png?w=1296";
 
-export function Storefront({ onExplore }: { onExplore: () => void }) {
+export function Storefront() {
+  const { isLight } = useContext(ThemeContext);
   return (
     <section className="hero" aria-labelledby="hero-title">
       <picture>
-        <source media="(max-width: 1000px)" srcSet={compactBanner} />
-        <img src={banner} width="2172" height="724" alt="" fetchPriority="high" />
+        <source media="(max-width: 1000px)" srcSet={isLight ? compactLightBanner : compactBanner} />
+        <img src={isLight ? lightBanner : banner} width="2172" height="724" alt="" fetchPriority="high" />
       </picture>
       <div className="container hero-content">
         <p className="season"><span className="slashes" />Temporada 2026</p>
         <h1 id="hero-title">Vista sua <span>paixão.</span></h1>
         <p className="intro">Camisas e kits para quem vive o futebol.</p>
-        <a href="#colecao" onClick={onExplore} className="button-primary">
-          Ver destaques <ArrowDown size={20} />
-        </a>
       </div>
     </section>
   );

@@ -1,4 +1,4 @@
-import { useLayoutEffect, type ReactNode } from "react";
+import { createContext, useContext, useLayoutEffect, type ReactNode } from "react";
 import { ArrowUp, Moon, ShoppingBag, Sun } from "lucide-react";
 import logo from "../../assets/branding/mega-shark.jpeg?w=246";
 import { useStoredState } from "../hooks/useStoredState";
@@ -7,7 +7,9 @@ function parseTheme(value: string | null) {
   return value === "light" ? "light" : "dark";
 }
 
-function ThemeToggle() {
+export const ThemeContext = createContext({ isLight: false, toggleTheme: () => {} });
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useStoredState("bruno-importados-theme", parseTheme, String);
   const isLight = theme === "light";
 
@@ -15,15 +17,21 @@ function ThemeToggle() {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
+  const toggleTheme = () => setTheme(isLight ? "dark" : "light");
+  return <ThemeContext.Provider value={{ isLight, toggleTheme }}>{children}</ThemeContext.Provider>;
+}
+
+function ThemeToggle() {
+  const { isLight, toggleTheme } = useContext(ThemeContext);
   return (
     <button
       className="icon-button"
       id="theme-toggle"
       type="button"
       aria-label={`Alternar para o tema ${isLight ? "escuro" : "claro"}`}
-      onClick={() => setTheme(isLight ? "dark" : "light")}
+      onClick={toggleTheme}
     >
-      {isLight ? <Moon /> : <Sun />}
+      {isLight ? <Moon fill="currentColor" stroke="none" /> : <Sun />}
     </button>
   );
 }

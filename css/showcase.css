@@ -1,7 +1,7 @@
 main { overflow-x: clip; }
 .featured-section {
-  margin-top: clamp(16px, 5vw - 28px, 56px);
-  padding-block: 28px clamp(64px, 6vw, 96px);
+  scroll-margin-top: 28px;
+  padding-bottom: clamp(64px, 6vw, 96px);
 }
 .featured-section .collection-link {
   display: flex;
